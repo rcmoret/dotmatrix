@@ -275,6 +275,23 @@ export LSP_LOGS=$HOME/.local/state/nvim/lsp.log
 # yet at this point -- try both rather than hardcoding one.
 command -v direnv >/dev/null && eval "$(direnv hook zsh)"
 
+git-colors() {
+  local mode="${1:-$(defaults read -g AppleInterfaceStyle 2>/dev/null | tr '[:upper:]' '[:lower:]')}"
+  case "$mode" in
+    dark)
+      ln -sf ~/.gitconfig.colors-dark ~/.gitconfig.colors
+      echo "git colors: dark mode"
+      ;;
+    light|"")
+      ln -sf ~/.gitconfig.colors-light ~/.gitconfig.colors
+      echo "git colors: light mode"
+      ;;
+    *)
+      echo "Usage: git-colors [dark|light]"
+      ;;
+  esac
+}
+
 for _mise in mise "$HOME/.local/bin/mise"; do
   if command -v "$_mise" >/dev/null 2>&1; then
     eval "$("$_mise" activate zsh)"
