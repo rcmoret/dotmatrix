@@ -1,18 +1,9 @@
 #!/usr/bin/env bash
 set -e
 
-dir=$PWD
-files=
-
-manualfile="$dir/FILES"
-
-if [ -f $manualfile ]; then
-  files="$(cat $manualfile)"
+if [ -f FILES ]; then
+  cat FILES
 else
-  # Get list of files to link
-  includes=".zsh"
-  excludes=".gitignore"
-  base="$(find . -maxdepth 1 -name '.*' -not -name '.*.local' -not -name '*.swp' -type f | sed 's#^\./##' | grep -vF $excludes)" files="$base $includes"
+  find . -maxdepth 1 -type f -name '.*' -not -name '.gitignore' -not -name '.*.local' -not -name '*.swp' | sed 's#^\./##'
+  echo .zsh
 fi
-
-echo $files
