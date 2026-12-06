@@ -1,0 +1,13 @@
+[color "diff-highlight"]
+    oldNormal = 9
+    oldHighlight = 9 52
+    newNormal = 83
+    newHighlight = 194 22
+[color "diff"]
+    meta = 127
+    frag = 30
+    func = 25
+    commit = 240
+    old = 9
+    new = 83
+    whitespace = red reverse

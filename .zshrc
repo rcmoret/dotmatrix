@@ -1,10 +1,4 @@
-fpath=(
-  $fpath
-  ~/.zsh/functions
-  /usr/local/share/zsh/site-functions
-)
-
-source "$HOME/.sharedrc"
+fpath+=(~/.zsh/functions)
 
 stty sane
 
@@ -14,8 +8,6 @@ export LSCOLORS=Dxfxcxdxbxegedabadacad
 export ZLS_COLORS=$LSCOLORS
 export LC_CTYPE=en_US.UTF-8
 export LESS=FRX
-export PKG_CONFIG_PATH=/usr/local/opt/openssl/lib/pkgconfig
-export NVIM_PKG_PATH="$HOME/.local/share/nvim/site/pack/packer/start"
 
 export VISUAL EDITOR LESS RI PSQL_EDITOR CLICOLOR LSCOLORS
 
@@ -26,8 +18,6 @@ RI="--format ansi -T"
 PSQL_EDITOR='nvim -c"setf sql"'
 CLICOLOR=1
 LSCOLORS=gxgxcxdxbxegedabagacad
-LDFLAGS="-L/usr/local/opt/llvm@8/lib -Wl,-rpath,/usr/local/opt/llvm@8/lib"
-CPPFLAGS="-I/usr/local/opt/llvm@8/include"
 
 # make with the nice completion
 autoload -U compinit; compinit
@@ -83,6 +73,63 @@ if [ -z "$TMUX" ]; then
   bindkey -M viins "^Z" fg-widget
 fi
 
+# Git helpers
+#
+# git_prompt_info accepts 0 or 1 arguments (i.e., format string) and returns
+# the text the prompt appends: branch name, in-progress operation, dirty marks.
+git_prompt_info () {
+  local g="$(command git rev-parse --git-dir 2>/dev/null)"
+  if [ -n "$g" ]; then
+    local r
+    local b
+    local d
+    local s
+    # Rebasing
+    if [ -d "$g/rebase-apply" ] ; then
+      if test -f "$g/rebase-apply/rebasing" ; then
+        r="|REBASE"
+      fi
+      b="$(command git symbolic-ref HEAD 2>/dev/null)"
+    # Interactive rebase
+    elif [ -f "$g/rebase-merge/interactive" ] ; then
+      r="|REBASE-i"
+      b="$(cat "$g/rebase-merge/head-name")"
+    # Merging
+    elif [ -f "$g/MERGE_HEAD" ] ; then
+      r="|MERGING"
+      b="$(command git symbolic-ref HEAD 2>/dev/null)"
+    else
+      if [ -f "$g/BISECT_LOG" ] ; then
+        r="|BISECTING"
+      fi
+      if ! b="$(command git symbolic-ref HEAD 2>/dev/null)" ; then
+        if ! b="$(command git describe --exact-match HEAD 2>/dev/null)" ; then
+          b="$(cut -c1-7 "$g/HEAD")..."
+        fi
+      fi
+    fi
+
+    # Dirty branch
+    d=''
+    s=$(command git status --porcelain 2> /dev/null)
+    [[ $s =~ '\?\? ' ]] && d+='+'
+    [[ $s =~ "M " ]] && d+='*'
+    [[ $s =~ "D " ]] && d+='-'
+
+    printf "${1-"(%s) "}" "${b##refs/heads/}$r$d"
+  fi
+}
+
+# check out a remote branch by name
+gcr() {
+  git checkout -b $1 origin/$1
+}
+
+# git reset empty files
+gref() {
+  command git --no-pager diff --cached --stat | command grep "|\s*0$" | awk '{system("command git reset " $1)}'
+}
+
 # prompt
 p=
 if [ -n "$SSH_CONNECTION" ]; then
@@ -109,25 +156,30 @@ setopt INC_APPEND_HISTORY
 export PSQL_EDITOR='nvim -c"setf sql"'
 
 # Aliases
-# * Additional aliases are found in `.sharedrc`
 #
 alias l="ls -F -G -lah"
 alias ll="ls -la"
 alias la="ls -a"
+alias lld="ls -lda */"
 alias lsd='ls -ld *(-/DN)'
 alias md='mkdir -p'
 alias rd='rmdir'
 alias cd..='cd ..'
 alias ..='cd ..'
-alias groutes='rake routes | grep $@'
 alias reload='source ~/.zshrc; echo -e "\n\u2699  \e[33mZSH config reloaded\e[0m \u2699"'
-# why the fuck is smartcase on by default?
-alias ag="ag -s"
-alias jq="jq --color-output | less -R"
+function jq {
+  if [[ -t 1 ]]; then
+    command jq --color-output "$@" | less -R
+  else
+    command jq "$@"
+  fi
+}
 
+alias nv="nvim"
+
+# spelling is hard
 alias mdkir="mkdir"
 
-alias 'be'='bundle exec'
 alias 'g'='git status'
 alias 'gbr'='git branch'
 alias 'ggl'='git log --oneline --abbrev-commit --all --graph --color --decorate'
@@ -145,21 +197,25 @@ alias 'gdnoom'='git diff --name-only origin/main'
 alias 'gcp'='git cherry-pick'
 alias 'gca'='git cherry-pick --abort'
 alias 'gcc'='git cherry-pick --continue'
-alias 'cprmt'='less ~/repos/misc/rmt.md | pbcopy'
-alias 'cpemd'='less ~/repos/misc/emd.md | pbcopy'
-alias 'cpsfk'='less ~/repos/sfmc/key | pbcopy'
-alias 'add-ssh-key'='ssh-add -K ~/.ssh/id_rsa'
+alias gap='git add -p'
+alias gco='git checkout'
+alias gd='git diff'
+alias gdc='git diff --cached'
+alias glod='git log --oneline --decorate'
+alias gpr='git pull --rebase'
+alias gra='git rebase --abort'
+alias grc='git rebase --continue'
+alias reset-authors='git commit --amend --reset-author -C HEAD'
+alias 'add-ssh-key'='ssh-add --apple-use-keychain ~/.ssh/id_rsa'
 alias 'routes'="bundle exec rails routes | fzf"
-alias 'bam'='bundle install && RAILS_ENV=test bundle exec rails db:migrate && RAILS_ENV=development bundle exec rails db:migrate'
 
-alias 'lr'='docker exec -it -u vscode --workdir /workspace roots_devcontainer-app-1 /bin/zsh'
-alias 'lru'='docker start roots_devcontainer-app-1'
+alias vi='nvim'
+alias vim='nvim'
 
 l.() {
   ls -ld "${1:-$PWD}"/.[^.]*
 }
 
-export ASDF_RUBY_BUILD_VERSION=master
 export PLATFORM_DEV="$HOME/repos/dev"
 
 cuke() {
@@ -174,14 +230,12 @@ zrcl="$HOME/.zshrc.local"
 [[ ! -a $zrcl ]] || source $zrcl
 
 # set cd autocompletion to commonly visited directories
-cdpath=(~ ~/src $DEV_DIR $SOURCE_DIR)
+cdpath=(~ ~/repos)
 
 # remove duplicates in $PATH
 typeset -aU path
 
-export PATH=/usr/local/opt/postgresql@14/bin:$PATH:/Users/ryanmoret/Library/Python/3.8/bin:/Users/ryanmoret/scripts:/usr/local/opt/libpq/bin
-
-command -v brew > /dev/null && [[ -s $(brew --prefix)/etc/profile.d/autojump.sh ]] && . $(brew --prefix)/etc/profile.d/autojump.sh 
+path=(/opt/homebrew/opt/libpq/bin $path $HOME/scripts)
 
 bindkey '^P' fzf-file-widget
 
@@ -196,58 +250,52 @@ zle -N my-backward-delete-word
 bindkey '^W' my-backward-delete-word
 
 source <(fzf --zsh)
-_gen_fzf_default_opts() {
-  local base03="234"
-  local base02="235"
-  local base01="240"
-  local base00="241"
-  local base0="244"
-  local base1="245"
-  local base2="254"
-  local base3="230"
-  local yellow="136"
-  local orange="166"
-  local red="160"
-  local magenta="125"
-  local violet="61"
-  local blue="33"
-  local cyan="37"
-  local green="64"
 
-  # Comment and uncomment below for the light theme.
+# Inherit the terminal's own 16-color palette rather than pinning a scheme, so
+# fzf follows whatever theme the terminal is using instead of drifting out of
+# sync with it.
+export FZF_DEFAULT_OPTS='--color=16'
 
-  # Solarized Dark color scheme for fzf
-  #
-  # export FZF_DEFAULT_OPTS="
-  #   --color fg:-1,bg:-1,hl:$blue,fg+:$base2,bg+:$base02,hl+:$blue
-  #   --color info:$yellow,prompt:$yellow,pointer:$base3,marker:$base3,spinner:$yellow
-  # "
-
-
-  ## Solarized Light color scheme for fzf
-  #
-  export FZF_DEFAULT_OPTS="
-    --color fg:-1,bg:-1,hl:$blue,fg+:$base02,bg+:$base2,hl+:$blue
-    --color info:$yellow,prompt:$yellow,pointer:$base03,marker:$base03,spinner:$yellow
-  "
-}
-_gen_fzf_default_opts
-
-
-export BAT_THEME="Solarized (light)"
-export PATH="/usr/local/opt/openssl@1.1/bin:$PATH"
-
-PATH="/opt/homebrew/opt/libpq/bin:$PATH"
+# Likewise: bat picks light or dark off the OS appearance at run time.
+export BAT_THEME='auto'
+export BAT_THEME_DARK='Solarized (dark)'
+export BAT_THEME_LIGHT='Solarized (light)'
 
 # pnpm
-export PNPM_HOME="/Users/ryanmoret/Library/pnpm"
+export PNPM_HOME="$HOME/Library/pnpm"
 case ":$PATH:" in
   *":$PNPM_HOME:"*) ;;
   *) export PATH="$PNPM_HOME:$PATH" ;;
 esac
 # pnpm end
-source <(fzf --zsh)
 export LSP_LOGS=$HOME/.local/state/nvim/lsp.log
 
-eval "$(direnv hook zsh)"
-eval "$(~/.local/bin/mise activate zsh)"
+# direnv and mise, if this machine has them. mise may be on PATH (Homebrew) or
+# only at its standalone install location, which is not necessarily on PATH
+# yet at this point -- try both rather than hardcoding one.
+command -v direnv >/dev/null && eval "$(direnv hook zsh)"
+
+git-colors() {
+  local mode="${1:-$(defaults read -g AppleInterfaceStyle 2>/dev/null | tr '[:upper:]' '[:lower:]')}"
+  case "$mode" in
+    dark)
+      ln -sf ~/.gitconfig.colors-dark ~/.gitconfig.colors
+      echo "git colors: dark mode"
+      ;;
+    light|"")
+      ln -sf ~/.gitconfig.colors-light ~/.gitconfig.colors
+      echo "git colors: light mode"
+      ;;
+    *)
+      echo "Usage: git-colors [dark|light]"
+      ;;
+  esac
+}
+
+for _mise in mise "$HOME/.local/bin/mise"; do
+  if command -v "$_mise" >/dev/null 2>&1; then
+    eval "$("$_mise" activate zsh)"
+    break
+  fi
+done
+unset _mise

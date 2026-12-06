@@ -12,16 +12,8 @@ print_padded() {
   printf "%-50s [$3%$((len+(10-len)/2))s%$(((10-len)/2))s$normal]\n" "$1" "$2"
 }
 
-create_notice() {
-  print_padded "Creating $1" "$2" $green
-}
-
 skip_notice() {
   print_padded "${yellow}Skipping${normal} $1" "$2" $yellow
-}
-
-copy_notice() {
-  print_padded "${green}Copying${normal}  $1" "$2" $green
 }
 
 link_notice() {
