@@ -1,8 +1,4 @@
-fpath=(
-  $fpath
-  ~/.zsh/functions
-  /usr/local/share/zsh/site-functions
-)
+fpath+=(~/.zsh/functions)
 
 stty sane
 
