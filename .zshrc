@@ -12,8 +12,6 @@ export LSCOLORS=Dxfxcxdxbxegedabadacad
 export ZLS_COLORS=$LSCOLORS
 export LC_CTYPE=en_US.UTF-8
 export LESS=FRX
-export PKG_CONFIG_PATH=/usr/local/opt/openssl/lib/pkgconfig
-export NVIM_PKG_PATH="$HOME/.local/share/nvim/site/pack/packer/start"
 
 export VISUAL EDITOR LESS RI PSQL_EDITOR CLICOLOR LSCOLORS
 
@@ -24,8 +22,6 @@ RI="--format ansi -T"
 PSQL_EDITOR='nvim -c"setf sql"'
 CLICOLOR=1
 LSCOLORS=gxgxcxdxbxegedabagacad
-LDFLAGS="-L/usr/local/opt/llvm@8/lib -Wl,-rpath,/usr/local/opt/llvm@8/lib"
-CPPFLAGS="-I/usr/local/opt/llvm@8/include"
 
 # make with the nice completion
 autoload -U compinit; compinit
@@ -175,9 +171,13 @@ alias rd='rmdir'
 alias cd..='cd ..'
 alias ..='cd ..'
 alias reload='source ~/.zshrc; echo -e "\n\u2699  \e[33mZSH config reloaded\e[0m \u2699"'
-# why the fuck is smartcase on by default?
-alias ag="ag -s"
-alias jq="jq --color-output | less -R"
+function jq {
+  if [[ -t 1 ]]; then
+    command jq --color-output "$@" | less -R
+  else
+    command jq "$@"
+  fi
+}
 
 alias nv="nvim"
 
@@ -210,7 +210,7 @@ alias gpr='git pull --rebase'
 alias gra='git rebase --abort'
 alias grc='git rebase --continue'
 alias reset-authors='git commit --amend --reset-author -C HEAD'
-alias 'add-ssh-key'='ssh-add -K ~/.ssh/id_rsa'
+alias 'add-ssh-key'='ssh-add --apple-use-keychain ~/.ssh/id_rsa'
 alias 'routes'="bundle exec rails routes | fzf"
 
 alias vi='nvim'
@@ -220,7 +220,6 @@ l.() {
   ls -ld "${1:-$PWD}"/.[^.]*
 }
 
-export ASDF_RUBY_BUILD_VERSION=master
 export PLATFORM_DEV="$HOME/repos/dev"
 
 cuke() {
@@ -240,9 +239,7 @@ cdpath=(~ ~/repos)
 # remove duplicates in $PATH
 typeset -aU path
 
-export PATH=/usr/local/opt/postgresql@14/bin:$PATH:/Users/ryanmoret/Library/Python/3.8/bin:/Users/ryanmoret/scripts:/usr/local/opt/libpq/bin
-
-command -v brew > /dev/null && [[ -s $(brew --prefix)/etc/profile.d/autojump.sh ]] && . $(brew --prefix)/etc/profile.d/autojump.sh 
+path=(/opt/homebrew/opt/libpq/bin $path $HOME/scripts)
 
 bindkey '^P' fzf-file-widget
 
@@ -267,12 +264,9 @@ export FZF_DEFAULT_OPTS='--color=16'
 export BAT_THEME='auto'
 export BAT_THEME_DARK='Solarized (dark)'
 export BAT_THEME_LIGHT='Solarized (light)'
-export PATH="/usr/local/opt/openssl@1.1/bin:$PATH"
-
-PATH="/opt/homebrew/opt/libpq/bin:$PATH"
 
 # pnpm
-export PNPM_HOME="/Users/ryanmoret/Library/pnpm"
+export PNPM_HOME="$HOME/Library/pnpm"
 case ":$PATH:" in
   *":$PNPM_HOME:"*) ;;
   *) export PATH="$PNPM_HOME:$PATH" ;;
