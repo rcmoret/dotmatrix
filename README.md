@@ -17,7 +17,7 @@ language runtimes, and nvim as the editor.
 | `.tmux.conf` | tmux |
 | `.irbrc`, `.pryrc`, `.railsrc`, `.rspec`, `.clippy.rb` | Ruby / Rails |
 | `.psqlrc`, `.ackrc`, `.ctags` | assorted tools |
-| `custom/` | files linked to the same path under `$HOME` (macOS only), e.g. `Library/KeyBindings/DefaultKeyBinding.dict` |
+| `custom/` | files linked to the same path under `$HOME` (macOS only), e.g. `.config/ghostty/` and `Library/KeyBindings/DefaultKeyBinding.dict` |
 
 The nvim config is **not** here. It lives in its own repo,
 [rcmoret/neovim_config](https://github.com/rcmoret/neovim_config), cloned to

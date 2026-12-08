@@ -19,18 +19,19 @@ for dotfile in $(./bin/file_list.sh); do
   fi
 done
 
+mkdir -p "$HOME/.config"
+
 # Symlink $HOME-relative files, preserving directory structure
 if [[ "$OSTYPE" == 'darwin'* ]]; then
-  for file in $(find custom -type f -not -name '*README*'); do
+  while IFS= read -r file; do
     path=${file/"custom"/$HOME}
-    name=$(basename $file)
-    if [ ! -L $path ]; then
-      dest=$(dirname $path)
-      link_notice $name "absent"
-      mkdir -p $dest
-      ln -nfs $PWD/$file $dest
+    name=$(basename "$file")
+    if [ ! -L "$path" ]; then
+      link_notice "$name" "absent"
+      mkdir -p "$(dirname "$path")"
+      ln -nfs "$PWD/$file" "$path"
     else
-      skip_notice $name "exists"
+      skip_notice "$name" "exists"
     fi
-  done
+  done < <(find custom -type f -not -name '*README*')
 fi
