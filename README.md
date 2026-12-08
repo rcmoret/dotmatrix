@@ -31,7 +31,11 @@ cd ~/dotmatrix
 bin/install
 ```
 
-`bin/install` symlinks every top-level dotfile (except `.gitignore`), plus
+On macOS, `bin/install` first installs Homebrew (if `/opt/homebrew/bin/brew`
+is missing) and adds its `shellenv` line to `~/.zprofile`, then installs
+neovim and clones the nvim config to `~/.config/nvim` if absent.
+
+It then symlinks every top-level dotfile (except `.gitignore`), plus
 `.zsh/`, into `$HOME`. It never overwrites: anything already present is
 skipped. It only creates links, so after deleting a file from the repo,
 `unlink` its old link in `~` yourself. To find dangling ones:

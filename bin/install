@@ -5,6 +5,39 @@ source $(dirname $0)/dot_functions.sh
 
 directory_warning
 
+if [[ "$OSTYPE" == 'darwin'* ]]; then
+  brew_bin=/opt/homebrew/bin/brew
+
+  if [ ! -x $brew_bin ]; then
+    link_notice homebrew "installing"
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  else
+    skip_notice homebrew "exists"
+  fi
+
+  eval "$($brew_bin shellenv)"
+
+  shellenv_line="eval \"\$($brew_bin shellenv)\""
+  if ! grep -qsF "$shellenv_line" "$HOME/.zprofile"; then
+    link_notice .zprofile "brew env"
+    echo "$shellenv_line" >> "$HOME/.zprofile"
+  fi
+
+  if ! brew list neovim &>/dev/null; then
+    link_notice neovim "installing"
+    brew install neovim
+  else
+    skip_notice neovim "exists"
+  fi
+
+  if [ ! -e "$HOME/.config/nvim" ]; then
+    link_notice "nvim config" "cloning"
+    git clone https://github.com/rcmoret/neovim_config.git "$HOME/.config/nvim"
+  else
+    skip_notice "nvim config" "exists"
+  fi
+fi
+
 for dotfile in $(./bin/file_list.sh); do
   dotmatrix_path="$PWD/$dotfile"
   path="$HOME/$dotfile"
