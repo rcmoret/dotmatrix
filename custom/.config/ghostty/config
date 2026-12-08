@@ -1,0 +1,12 @@
+window-padding-color = background
+font-feature = -liga
+font-feature = -calt
+font-feature = -dlig
+font-family = GeistMono NFM
+copy-on-select = clipboard
+clipboard-trim-trailing-spaces = true
+theme = light:Latte Custom,dark:Macchiato Custom
+cursor-color = #CC4400
+background-opacity = 1.0
+palette-harmonious = true
+palette-generate = true
