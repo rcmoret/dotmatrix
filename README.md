@@ -25,11 +25,23 @@ The nvim config is **not** here. It lives in its own repo,
 
 ## Install
 
+On a fresh Mac, git comes from the Xcode Command Line Tools (full Xcode isn't
+needed). Install them first, then clone over https, since SSH keys won't be
+set up yet:
+
 ```sh
-git clone git@github.com:rcmoret/dotmatrix.git ~/dotmatrix
+xcode-select --install          # or run `git` and accept the prompt
+git clone https://github.com/rcmoret/dotmatrix.git ~/dotmatrix
 cd ~/dotmatrix
 bin/install
 ```
+
+If `xcode-select --install` fails (it sometimes does on a new macOS release),
+download the Command Line Tools `.dmg` from
+[developer.apple.com/download](https://developer.apple.com/download/all/).
+
+To push from the clone later, switch the remote once SSH keys are in place:
+`git remote set-url origin git@github.com:rcmoret/dotmatrix.git`.
 
 On macOS, `bin/install` first installs Homebrew (if `/opt/homebrew/bin/brew`
 is missing) and adds its `shellenv` line to `~/.zprofile`, then installs
